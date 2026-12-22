@@ -4,7 +4,5 @@ terraform {
     storage_account_name = "jdcicdterraformstate"
     container_name = "tfstate"
     key = "prod.terraform.tfstate"
-
-    use_azuread_auth = true
   }
 }
