@@ -4,37 +4,57 @@ on:
   pull_request:
     branches:
       - main
+    paths:
+      - "terraform/**"
+      - ".github/workflows/terraform-ci.yml"
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
-  terraform-validation:
-    name: Terraform Validation
+  terraform-plan:
+    name: Terraform Validate and Plan
     runs-on: ubuntu-latest
 
-    strategy:
-      matrix:
-        environment:
-          - dev
-          - prod
+    if: github.event.pull_request.head.repo.full_name == github.repository
 
     defaults:
       run:
-        working-directory: terraform/environments/${{ matrix.environment }}
+        working-directory: terraform/environments/dev
+
+    env:
+      ARM_USE_OIDC: "true"
+      ARM_USE_AZUREAD: "true"
+
+      ARM_CLIENT_ID: ${{ secrets.AZURE_PLAN_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      TF_VAR_subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
 
-      - name: Check formatting
+      - name: Check Terraform Formatting
         run: terraform fmt -check -recursive ../..
 
-      - name: Initialize Terraform
-        run: terraform init -backend=false
+      - name: Azure Login
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_PLAN_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Validate Terraform
+      - name: Terraform Init
+        run: terraform init -input=false
+
+      - name: Terraform Validate
         run: terraform validate
+
+      - name: Terraform Plan
+        run: terraform plan -input=false -no-color
