@@ -1,16 +1,16 @@
 variable "subscription_id" {
   description = "Azure subscription ID"
-  type = string
+  type        = string
 }
 
 variable "location" {
   description = "Azure deployment region"
-  type = string
-  default = "eastus"
+  type        = string
+  default     = "eastus"
 }
 
 variable "environment" {
   description = "Deployment environment"
-  type = string
-  default = "prod"
+  type        = string
+  default     = "prod"
 }
