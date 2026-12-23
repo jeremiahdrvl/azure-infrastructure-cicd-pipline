@@ -2,11 +2,11 @@ resource "azurerm_resource_group" "main" {
   name     = "rg-cicd-${var.environment}"
   location = var.location
 
-  tags = { 
-    environment = "dev" 
-    managed_by = "terraform"
-    project = "azure-infrastructure-cicd"
-    }
+  tags = {
+    environment = "dev"
+    managed_by  = "terraform"
+    project     = "azure-infrastructure-cicd"
+  }
 }
 
 module "networking" {
