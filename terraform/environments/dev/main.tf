@@ -3,7 +3,7 @@ resource "azurerm_resource_group" "main" {
   location = var.location
 
   tags = {
-    environment = "dev"
+    environment = "devv"
     managed_by  = "terraform"
     project     = "azure-infrastructure-cicd"
   }
