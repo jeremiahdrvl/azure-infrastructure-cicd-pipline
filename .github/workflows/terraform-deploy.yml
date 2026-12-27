@@ -78,3 +78,63 @@ jobs:
             --name vnet-cicd-dev \
             --query "{name:name, addressSpace:addressSpace.addressPrefixes}" \
             --output json
+  
+  deploy-prod:
+    name: Deploy Production
+    needs: deploy-dev
+    runs-on: ubuntu-latest
+
+    environment: production
+
+    defaults:
+      run:
+        working-directory: terraform/environments/prod
+
+    env:
+      ARM_USE_OIDC: "true"
+      ARM_USE_AZUREAD: "true"
+
+      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      TF_VAR_subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Azure Login
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Terraform Init
+        run: terraform init -input=false
+
+      - name: Terraform Validate
+        run: terraform validate
+
+      - name: Terraform Plan
+        run: terraform plan -input=false -out=tfplan
+
+      - name: Terraform Apply
+        run: terraform apply -input=false -auto-approve tfplan
+
+      - name: Verify Production Deployment
+        run: |
+          az group show \
+            --name rg-cicd-prod \
+            --query "{name:name, location:location}" \
+            --output table
+
+          az network vnet show \
+            --resource-group rg-cicd-prod \
+            --name vnet-cicd-prod \
+            --query "{name:name, addressSpace:addressSpace.addressPrefixes}" \
+            --output json
