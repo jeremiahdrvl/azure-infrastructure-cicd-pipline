@@ -14,3 +14,8 @@ variable "environment" {
   type        = string
   default     = "prod"
 }
+
+variable "alert_email" {
+  description = "Email address for Azure Monitor notifications"
+  type        = string
+}

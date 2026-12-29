@@ -13,3 +13,14 @@ module "networking" {
   vnet_cidr   = "10.20.0.0/16"
   subnet_cidr = "10.20.1.0/24"
 }
+
+module "monitoring" {
+  source = "../../modules/monitoring"
+
+  environment         = var.environment
+  location            = var.location
+  resource_group_name = azurerm_resource_group.main.name
+  resource_group_id   = azurerm_resource_group.main.id
+
+  alert_email = var.alert_email
+}
