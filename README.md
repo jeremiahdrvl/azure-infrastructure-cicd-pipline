@@ -1,7 +1,10 @@
 # Azure Infrastructure CI/CD Pipeline
 **Automated Infrastructure Provisioning, Security Validation & Monitoring with Terraform and GitHub Actions**
 
-https://img.shields.io/badge/Terraform-IaC-7B42BC?logo=terraform https://img.shields.io/badge/Microsoft_Azure-Cloud-0078D4?logo=microsoftazure https://img.shields.io/badge/GitHub_Actions-CI%2FCD-2088FF?logo=githubactions https://img.shields.io/badge/Checkov-Security_Scanning-5C4EE5
+![Logo1](https://img.shields.io/badge/Terraform-IaC-7B42BC?logo=terraform) 
+![Logo2](https://img.shields.io/badge/Microsoft_Azure-Cloud-0078D4?logo=microsoftazure)
+![Logo3](https://img.shields.io/badge/GitHub_Actions-CI%2FCD-2088FF?logo=githubactions)
+![Logo4](https://img.shields.io/badge/Checkov-Security_Scanning-5C4EE5)
 
 ## I. Project Overview
 
